@@ -19,10 +19,11 @@ class ExpenseManager:
                 return
         
         title = input("Enter Title: ")
+        category = input("Enter Category: ")
         amount = float(input("Enter Amount: "))
         date = input("Enter Date (YYYY-MM-DD): ")
 
-        expense = Expenses(expense_id, title, amount, date)
+        expense = Expenses(expense_id, title, category, amount, date)
 
         self.expenses.append(expense)
 
@@ -37,6 +38,7 @@ class ExpenseManager:
             print(
                 f"ID: {expense.expense_id}, "
                 f"Title: {expense.title}, "
+                f"Category: {expense.category}, "
                 f"Amount: {expense.amount}, "
                 f"Date: {expense.date}"
             )
@@ -48,6 +50,7 @@ class ExpenseManager:
                 print("\nExpense Found")
                 print(f"ID: {expense.expense_id}")
                 print(f"Title: {expense.title}")
+                print(f"Category: {expense.category}")
                 print(f"Amount: {expense.amount}")
                 print(f"Date: {expense.date}")
                 return
@@ -61,15 +64,15 @@ class ExpenseManager:
         with open(self.file_name, mode='r') as file:
             reader = csv.reader(file)
             for row in reader:
-                expense_id, title, amount, date = row
-                expense = Expenses(expense_id, title, float(amount), date)
+                expense_id, title, category, amount, date = row
+                expense = Expenses(expense_id, title, category, float(amount), date)
                 self.expenses.append(expense)
 
     def save_expenses(self):
         with open(self.file_name, mode='w', newline='') as file:
             writer = csv.writer(file)
             for expense in self.expenses:
-                writer.writerow([expense.expense_id, expense.title, expense.amount, expense.date])
+                writer.writerow([expense.expense_id, expense.title, expense.category, expense.amount, expense.date])
 
     def delete_expense(self):
         expense_id = input("Enter Expense ID to delete: ")
@@ -87,15 +90,47 @@ class ExpenseManager:
         print(f"\nTotal Expenses: {total:.2f}")
 
     def category_wise_expenses(self):
-        category_expenses = {}
-        for expense in self.expenses:
-            if expense.title not in category_expenses:
-                category_expenses[expense.title] = 0
-            category_expenses[expense.title] += expense.amount
-
+        data = {
+            "Category": [expense.category for expense in self.expenses],
+            "Amount": [expense.amount for expense in self.expenses]
+        }
+        df = pd.DataFrame(data)
+        category_expenses = df.groupby("Category")["Amount"].sum()
         print("\n----- CATEGORY WISE EXPENSES -----")
-        for title, amount in category_expenses.items():
-            print(f"Category: {title}, Total Amount: {amount:.2f}")
+        print(category_expenses)
+
+    def Edit_expense(self):
+        expense_id = input("Enter Expense ID to edit: ")
+
+        for expense in self.expenses:
+            if expense.expense_id == expense_id:
+                print("\nExpense Found")
+                print(f"ID: {expense.expense_id}")
+                print(f"Title: {expense.title}")
+                print(f"Category: {expense.category}")
+                print(f"Amount: {expense.amount}")
+                print(f"Date: {expense.date}")
+
+                # Get new values from user
+                new_title = input("Enter new Title (leave blank to keep current): ")
+                new_category = input("Enter new Category (leave blank to keep current): ")
+                new_amount = input("Enter new Amount (leave blank to keep current): ")
+                new_date = input("Enter new Date (YYYY-MM-DD) (leave blank to keep current): ")
+
+                # Update values if provided
+                if new_title:
+                    expense.title = new_title
+                if new_category:
+                    expense.category = new_category
+                if new_amount:
+                    expense.amount = float(new_amount)
+                if new_date:
+                    expense.date = new_date
+
+                print("Expense updated successfully!")
+                return
+
+        print("Expense not found!")
 
     def report(self):
             if len(self.expenses) == 0:
@@ -105,6 +140,7 @@ class ExpenseManager:
             data = {
                 "Expense ID": [expense.expense_id for expense in self.expenses],
                 "Title": [expense.title for expense in self.expenses],
+                "Category": [expense.category for expense in self.expenses],
                 "Amount": [expense.amount for expense in self.expenses],
                 "Date": [expense.date for expense in self.expenses]
             }
@@ -127,7 +163,111 @@ class ExpenseManager:
         
             print("\nLowest Expense:")
             print(df["Amount"].min())
-                
 
-    
+    def filter_by_category(self):
+        category = input("Enter Category to filter: ")
+        filtered_expenses = [expense for expense in self.expenses if expense.category.lower() == category.lower()]
 
+        if len(filtered_expenses) == 0:
+            print("No expenses found for this category!")
+            return
+
+        print(f"\n----- EXPENSES IN CATEGORY: {category} -----")
+        for expense in filtered_expenses:
+            print(
+                f"ID: {expense.expense_id}, "
+                f"Title: {expense.title}, "
+                f"Category: {expense.category}, "
+                f"Amount: {expense.amount}, "
+                f"Date: {expense.date}"
+            )
+
+    def filter_by_date(self):
+        start_date = input("Enter Start Date (YYYY-MM-DD): ")
+        end_date = input("Enter End Date (YYYY-MM-DD): ")
+
+        filtered_expenses = [expense for expense in self.expenses if start_date <= expense.date <= end_date]
+
+        if len(filtered_expenses) == 0:
+            print("No expenses found in this date range!")
+            return
+
+        print(f"\n----- EXPENSES FROM {start_date} TO {end_date} -----")
+        for expense in filtered_expenses:
+            print(
+                f"ID: {expense.expense_id}, "
+                f"Title: {expense.title}, "
+                f"Category: {expense.category}, "
+                f"Amount: {expense.amount}, "
+                f"Date: {expense.date}"
+            )
+
+    def filter_by_amount(self):
+        min_amount = float(input("Enter Minimum Amount: "))
+        max_amount = float(input("Enter Maximum Amount: "))
+
+        filtered_expenses = [expense for expense in self.expenses if min_amount <= expense.amount <= max_amount]
+
+        if len(filtered_expenses) == 0:
+            print("No expenses found in this amount range!")
+            return
+
+        print(f"\n----- EXPENSES FROM {min_amount} TO {max_amount} -----")
+        for expense in filtered_expenses:
+            print(
+                f"ID: {expense.expense_id}, "
+                f"Title: {expense.title}, "
+                f"Category: {expense.category}, "
+                f"Amount: {expense.amount}, "
+                f"Date: {expense.date}"
+            )
+
+    def monthly_summary(self):
+        data = {
+            "Date": [expense.date for expense in self.expenses],
+            "Amount": [expense.amount for expense in self.expenses]
+        }
+        df = pd.DataFrame(data)
+        df["Month"] = df["Date"].str[:7]
+        monthly_expenses = df.groupby("Month")["Amount"].sum()
+        print("\n----- MONTHLY EXPENSE SUMMARY -----")
+        print(monthly_expenses)
+
+    def top_expenses(self, n=5):
+        data = {
+            "Expense ID": [expense.expense_id for expense in self.expenses],
+            "Title": [expense.title for expense in self.expenses],
+            "Category": [expense.category for expense in self.expenses],
+            "Amount": [expense.amount for expense in self.expenses],
+            "Date": [expense.date for expense in self.expenses]
+        }
+        df = pd.DataFrame(data)
+        top_expenses = df.nlargest(n, "Amount")
+        print(f"\n----- TOP {n} EXPENSES -----")
+        print(top_expenses)
+
+    def highest_expense_details(self):
+        if not self.expenses:
+            print("No expenses found!")
+            return
+
+        highest_expense = max(self.expenses, key=lambda expense: expense.amount)
+        print("\n----- HIGHEST EXPENSE DETAILS -----")
+        print(f"ID: {highest_expense.expense_id}")
+        print(f"Title: {highest_expense.title}")
+        print(f"Category: {highest_expense.category}")
+        print(f"Amount: {highest_expense.amount}")
+        print(f"Date: {highest_expense.date}")
+
+    def lowest_expense_details(self):
+        if not self.expenses:
+            print("No expenses found!")
+            return
+
+        lowest_expense = min(self.expenses, key=lambda expense: expense.amount)
+        print("\n----- LOWEST EXPENSE DETAILS -----")
+        print(f"ID: {lowest_expense.expense_id}")
+        print(f"Title: {lowest_expense.title}")
+        print(f"Category: {lowest_expense.category}")
+        print(f"Amount: {lowest_expense.amount}")
+        print(f"Date: {lowest_expense.date}")
