@@ -21,6 +21,8 @@ def main():
         print("15. Show Top N Expenses")
         print("16. Show Highest Expense Details")
         print("17. Show Lowest Expense Details")
+        print("18. Category-wise Expense chart")
+        print("19. Monthly Expense chart")
         print("4. Exit")
 
         choice = input("Enter your choice: ")
@@ -61,6 +63,8 @@ def main():
             manager.highest_expense_details()
         elif choice == '17':
             manager.lowest_expense_details()
+        elif choice == '18':
+            manager.category_wise_expense_chart()
         else:
             print("Invalid choice! Please try again.")
 

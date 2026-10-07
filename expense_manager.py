@@ -271,3 +271,44 @@ class ExpenseManager:
         print(f"Category: {lowest_expense.category}")
         print(f"Amount: {lowest_expense.amount}")
         print(f"Date: {lowest_expense.date}")
+
+    def category_wise_expense_chart(self):
+        import matplotlib.pyplot as plt
+
+        data = {
+            "Category": [expense.category for expense in self.expenses],
+            "Amount": [expense.amount for expense in self.expenses]
+        }
+        df = pd.DataFrame(data)
+        category_expenses = df.groupby("Category")["Amount"].sum()
+
+        plt.figure(figsize=(10, 6))
+        category_expenses.plot(kind='bar', color='skyblue')
+        plt.title('Category-wise Expenses')
+        plt.xlabel('Category')
+        plt.ylabel('Total Amount')
+        plt.xticks(rotation=45)
+        plt.tight_layout()
+        plt.show()
+
+    def monthly_expense_chart(self):
+        import matplotlib.pyplot as plt
+
+        data = {
+            "Date": [expense.date for expense in self.expenses],
+            "Amount": [expense.amount for expense in self.expenses]
+        }
+        df = pd.DataFrame(data)
+        df["Month"] = df["Date"].str[:7]
+        monthly_expenses = df.groupby("Month")["Amount"].sum()
+
+        plt.figure(figsize=(10, 6))
+        monthly_expenses.plot(kind='line', marker='o', color='orange')
+        plt.title('Monthly Expenses')
+        plt.xlabel('Month')
+        plt.ylabel('Total Amount')
+        plt.xticks(rotation=45)
+        plt.tight_layout()
+        plt.show()
+
+        
