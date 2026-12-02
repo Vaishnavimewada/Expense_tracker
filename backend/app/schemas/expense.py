@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date as Date, datetime
 from pydantic import BaseModel, ConfigDict
 
 
@@ -9,7 +9,7 @@ class ExpenseCreate(BaseModel):
     amount: float
     category: str
     transaction_type: str
-    date: date
+    date: Date
     merchant: str | None = None
     payment_method: str | None = None
 
@@ -20,3 +20,13 @@ class ExpenseResponse(ExpenseCreate):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+class ExpenseUpdate(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    amount: float | None = None
+    category: str | None = None
+    transaction_type: str | None = None
+    date: Date | None = None
+    merchant: str | None = None
+    payment_method: str | None = None
