@@ -1,12 +1,15 @@
+
 from sqlalchemy.orm import Session
 
 from app.models.expense import Expense
 from app.schemas.expense import ExpenseCreate, ExpenseUpdate
 
 
-def create_expense(db: Session, expense: ExpenseCreate):
-
-    new_expense = Expense(**expense.model_dump())
+def create_expense(db: Session, expense: ExpenseCreate, user_id: int):
+    new_expense = Expense(
+        **expense.model_dump(),
+        user_id=user_id
+    )
 
     db.add(new_expense)
     db.commit()
@@ -14,21 +17,27 @@ def create_expense(db: Session, expense: ExpenseCreate):
 
     return new_expense
 
-def get_all_expenses(db: Session):
-    return db.query(Expense).order_by(Expense.date.desc()).all()
 
-
-def get_expense_by_id(db: Session, expense_id: int):
+def get_all_expenses(db: Session, user_id: int):
     return db.query(Expense).filter(
-        Expense.id == expense_id
+        Expense.user_id == user_id
+    ).all()
+
+
+def get_expense_by_id(db: Session, expense_id: int, user_id: int):
+    return db.query(Expense).filter(
+        Expense.id == expense_id,
+        Expense.user_id == user_id
     ).first()
+
 
 def update_expense(
     db: Session,
     expense_id: int,
-    expense_data: ExpenseUpdate
+    expense_data: ExpenseUpdate,
+    user_id: int
 ):
-    expense = get_expense_by_id(db, expense_id)
+    expense = get_expense_by_id(db, expense_id, user_id)
 
     if expense is None:
         return None
@@ -43,8 +52,9 @@ def update_expense(
 
     return expense
 
-def delete_expense(db: Session, expense_id: int):
-    expense = get_expense_by_id(db, expense_id)
+
+def delete_expense(db: Session, expense_id: int, user_id: int):
+    expense = get_expense_by_id(db, expense_id, user_id)
 
     if expense is None:
         return None
@@ -52,4 +62,4 @@ def delete_expense(db: Session, expense_id: int):
     db.delete(expense)
     db.commit()
 
-    return expense
+    return True

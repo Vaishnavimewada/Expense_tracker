@@ -3,9 +3,11 @@ from datetime import datetime, date
 
 from sqlalchemy import Column, Integer, String, Numeric, Date, DateTime
 from app.database.database import Base
+from sqlalchemy import ForeignKey
 
 
 class Expense(Base):
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     __tablename__ = "expenses"
 
     id = Column(Integer, primary_key=True, index=True)

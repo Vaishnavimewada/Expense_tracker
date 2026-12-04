@@ -1,6 +1,8 @@
 
 from fastapi import FastAPI
 from app.routes.expense_routes import router as expense_router
+from app.routes.user_routes import router as user_router
+from app.routes.budget_routes import router as budget_router
 
 app = FastAPI(
     title="AI Expense Tracker API",
@@ -9,6 +11,9 @@ app = FastAPI(
 )
 
 app.include_router(expense_router)
+app.include_router(user_router)
+app.include_router(budget_router)
+
 
 @app.get("/")
 def home():
